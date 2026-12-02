@@ -780,6 +780,7 @@ let greetingTimer = null;
 let appearanceTimer = null;
 let updateReloadScheduled = false;
 let feedbackAudioContext = null;
+let collectionSearchTimer = null;
 let lastPointerType = "keyboard";
 const FEEDBACK_SOUND_CUES = {
   click: [[740, 0, 0.045, 0.012]],
@@ -1744,7 +1745,7 @@ function renderHeadings() {
     ? (state.language === "de" ? "Betrachte Form und Farbe des Steins." : "Study the stone's shape and color.")
     : state.category === "hardness"
       ? (state.language === "de" ? "Gib den Mohs-Wert so an, wie er in der Quelle steht." : "Enter the Mohs value as it appears in the source.")
-      : (state.language === "de" ? "Jede Antwort führt zurück zum belegten Steckbrief." : "Every answer is tied back to its sourced profile.");
+      : "";
   if (state.mode === "review" && reviewFallback) ui.hint.textContent = translationsFor("noDue");
   ui.hint.hidden = state.mode === "flashcard";
 }
@@ -2442,6 +2443,10 @@ function setRoundControlsVisible(active) {
   document.body.classList.toggle("round-active", active);
   document.body.classList.toggle("round-flashcard", active && state.mode === "flashcard");
   document.body.classList.toggle("round-typed-answer", active && state.mode === "type");
+  const leaveButtonTarget = active && state.mode === "flashcard"
+    ? document.querySelector(".exercise-topline")
+    : document.querySelector(".specimen-label");
+  leaveButtonTarget.prepend(ui.leaveRoundButton);
   ui.learningTabsShell.hidden = active;
   if (active) ui.learningAreaSelector.open = false;
   document.querySelector(".study-heading").hidden = active;
@@ -2522,6 +2527,7 @@ function showRoundSetup() {
   document.querySelector(".progress-section").hidden = false;
   document.querySelector(".collection-section").hidden = false;
   roundActive = false;
+  document.querySelector(".specimen-label").prepend(ui.leaveRoundButton);
   updateViewportInsets();
   roundAnswered = 0;
   roundCorrect = 0;
@@ -3617,12 +3623,12 @@ function wireControls() {
     setTheme();
     persist();
   });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) return;
-    setTheme();
-    updateGreeting();
+  ui.collectionSearch.addEventListener("input", () => {
+    window.clearTimeout(collectionSearchTimer);
+    collectionSearchTimer = window.setTimeout(() => {
+      renderCollection(ui.collectionSearch.value);
+    }, 120);
   });
-  ui.collectionSearch.addEventListener("input", () => renderCollection(ui.collectionSearch.value));
   ui.sensitivitySearch.addEventListener("input", () => renderSensitivityTable(ui.sensitivitySearch.value));
   ui.workshopSensitivitySearch.addEventListener("input", () => renderWorkshopSensitivityTable(ui.workshopSensitivitySearch.value));
   ui.downloadPhotoPackButton.addEventListener("click", requestPhotoPackDownload);

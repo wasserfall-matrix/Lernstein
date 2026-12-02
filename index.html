@@ -222,6 +222,9 @@ FORM: Warm Mineral Field Atlas synthesis joined to the Mineral Study Station's e
         <div class="workbench" hidden>
           <section class="specimen-side" aria-label="Edelstein">
             <div class="specimen-label">
+              <button id="leave-round-button" class="round-back-button" type="button" data-aria-copy="leaveRound" hidden>
+                <span aria-hidden="true">←</span><span data-copy="leaveRound">Runde verlassen</span>
+              </button>
               <span class="specimen-index" id="specimen-index">— / —</span>
               <span class="specimen-kind" data-copy="specimen">Stein</span>
             </div>
@@ -275,7 +278,7 @@ FORM: Warm Mineral Field Atlas synthesis joined to the Mineral Study Station's e
                 <span id="timed-quiz-score" class="quiz-score" aria-live="polite"></span>
                 <span id="timed-quiz-tier" class="quiz-tier"></span>
               </div>
-              <button id="bookmark-button" class="bookmark-button" type="button" aria-pressed="false">
+              <button id="bookmark-button" class="bookmark-button" type="button" aria-pressed="false" data-aria-copy="difficult">
                 <span class="tabler-icon tabler-icon-bookmark" aria-hidden="true"></span><span data-copy="difficult">Schwieriger Stein</span>
               </button>
             </div>
@@ -287,13 +290,10 @@ FORM: Warm Mineral Field Atlas synthesis joined to the Mineral Study Station's e
             <div id="answer-area" class="answer-area" aria-live="polite" aria-atomic="true"></div>
             <div class="feedback-slot"><div id="feedback" class="feedback" role="status" hidden></div></div>
             <div class="next-row">
-              <button id="leave-round-button" class="round-back-button" type="button" hidden>
-                <span aria-hidden="true">←</span><span data-copy="leaveRound">Runde verlassen</span>
-              </button>
               <button id="next-button" class="next-button" type="button" hidden>
                 <span data-copy="next">Nächster Stein</span><span aria-hidden="true">→</span>
               </button>
-              <a id="source-link" class="source-link" href="#" target="_blank" rel="noreferrer">
+              <a id="source-link" class="source-link" href="#" target="_blank" rel="noreferrer" data-aria-copy="source">
                 <span data-copy="source">Quelle ansehen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
               </a>
             </div>
