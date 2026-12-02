@@ -569,7 +569,6 @@ a {
 .soft-button,
 .next-button,
 .primary-button,
-.round-back-button,
 .bookmark-button,
 .collection-favorite,
 .preserve-streak-button {
@@ -588,7 +587,6 @@ a {
 .soft-button:active,
 .next-button:active,
 .primary-button:active,
-.round-back-button:active,
 .collection-favorite:active,
 .preserve-streak-button:active {
   transform: translateY(1px) scale(0.985);
@@ -670,11 +668,6 @@ a {
 
 .round-active .specimen-label {
   width: 100%;
-}
-
-.round-active .specimen-label .round-back-button {
-  min-height: 44px;
-  flex: 0 0 auto;
 }
 
 .round-active.round-flashcard .specimen-side {
@@ -2419,25 +2412,6 @@ h1 {
   padding: 7px 12px;
 }
 
-.round-back-button {
-  min-height: 39px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border: 1px solid var(--rule);
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.round-back-button:hover {
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
 .source-link {
   display: inline-flex;
   align-items: center;
@@ -3899,28 +3873,6 @@ html[data-theme="dark"] .soft-button.is-retry {
     border-bottom: 1px solid var(--rule-soft);
   }
 
-  .round-active:not(.round-flashcard) .specimen-label {
-    padding-left: 52px;
-  }
-
-  .round-active:not(.round-flashcard) .specimen-label .round-back-button {
-    position: absolute;
-    top: 8px;
-    left: 14px;
-  }
-
-  .round-active.round-flashcard .exercise-topline {
-    position: relative;
-    min-height: 44px;
-    padding-left: 52px;
-  }
-
-  .round-active.round-flashcard .exercise-topline .round-back-button {
-    position: absolute;
-    top: 0;
-    left: 0;
-  }
-
   .round-active .specimen-figure {
     width: 100%;
     height: clamp(150px, 26svh, 220px);
@@ -4412,16 +4364,6 @@ html[data-theme="dark"] .soft-button.is-retry {
     min-height: 44px;
     justify-content: center;
     padding: 0;
-  }
-
-  .round-active .round-back-button {
-    width: 44px;
-    min-width: 44px;
-    padding: 0;
-  }
-
-  .round-active .round-back-button [data-copy="leaveRound"] {
-    display: none;
   }
 
   html.keyboard-open .round-active.round-typed-answer .answer-form {

@@ -4,12 +4,20 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
 const uiBlock = app.match(/const ui = \{([\s\S]*?)\n\};/);
+
+function functionSource(name) {
+  const start = app.indexOf(`function ${name}(`);
+  assert.notEqual(start, -1, `${name} should be defined`);
+  const next = app.indexOf("\nfunction ", start + 1);
+  return app.slice(start, next === -1 ? undefined : next);
+}
 
 test("all static UI selectors used during app startup exist in the page", () => {
   assert.ok(uiBlock, "the app UI selector map should be present");
@@ -162,7 +170,8 @@ test("the image-led flip card and immediate self-rating transition are flashcard
   assert.match(renderer, /const actions = appendFlashcardRatingActions\(wrapper\);\s*if \(hasAnswered\) actions\.querySelectorAll\("button"\)/);
   assert.match(rating, /ui\.next\.hidden = false/);
   assert.match(app, /document\.body\.classList\.toggle\("round-flashcard", active && state\.mode === "flashcard"\)/);
-  assert.match(app, /const leaveButtonTarget = active && state\.mode === "flashcard"[\s\S]*?\.exercise-topline[\s\S]*?prepend\(ui\.leaveRoundButton\)/);
+  assert.doesNotMatch(html, /leave-round-button|round-back-button/);
+  assert.match(app, /window\.addEventListener\("popstate", handleRoundPopState\)/);
   const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
   assert.match(css, /\.round-active\.round-flashcard \.specimen-side\s*\{\s*display:\s*none/);
   assert.doesNotMatch(css, /\.round-active\.round-flashcard \.question-block\s*\{\s*order:\s*-1/);
@@ -347,21 +356,66 @@ test("mobile rounds keep secondary actions compact and accessible", () => {
   assert.match(css, /@media \(max-width: 760px\) and \(orientation: landscape\) and \(max-height: 500px\)/);
 });
 
-test("the leave-round action reuses the specimen or exercise header without adding a row", () => {
-  const specimenStart = html.indexOf('<section class="specimen-side"');
-  const leaveButton = html.indexOf('id="leave-round-button"');
-  const specimenImage = html.indexOf('<figure class="specimen-figure"', specimenStart);
-  const nextRow = html.slice(html.indexOf('<div class="next-row">'), html.indexOf("</div>", html.indexOf('<div class="next-row">')));
-  const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
+test("system back leaves a round but does not intercept navigation at home", () => {
+  const context = vm.createContext({
+    window: {
+      location: { href: "https://lernstein.example/" },
+      history: {
+        state: { page: "home" },
+        pushState(state, _title, url) {
+          this.state = state;
+          this.lastPushedUrl = url;
+        },
+        replaceState(state, _title, url) {
+          this.state = state;
+          this.lastReplacedUrl = url;
+        },
+      },
+    },
+    roundHistoryEntry: null,
+    roundActive: false,
+    ui: { roundResult: { hidden: true } },
+    setupCalls: 0,
+    progressCalls: 0,
+    persistCalls: 0,
+  });
+  vm.runInContext([
+    functionSource("pushRoundHistoryEntry"),
+    functionSource("clearRoundHistoryEntry"),
+    functionSource("handleRoundPopState"),
+    functionSource("leaveRound"),
+    "function showRoundSetup() { setupCalls += 1; roundActive = false; }",
+    "function renderProgress() { progressCalls += 1; }",
+    "function persist() { persistCalls += 1; }",
+  ].join("\n"), context);
 
-  assert.ok(specimenStart < leaveButton && leaveButton < specimenImage);
-  assert.doesNotMatch(nextRow, /leave-round-button/);
-  assert.match(html, /id="leave-round-button"[^>]*data-aria-copy="leaveRound"/);
-  assert.match(app, /const leaveButtonTarget = active && state\.mode === "flashcard"[\s\S]*?\.exercise-topline[\s\S]*?\.specimen-label[\s\S]*?prepend\(ui\.leaveRoundButton\)/);
-  assert.match(css, /\.round-active\.round-flashcard \.specimen-side\s*\{\s*display:\s*none/);
-  assert.match(css, /\.round-active:not\(\.round-flashcard\) \.specimen-label \.round-back-button\s*\{[^}]*position:\s*absolute/s);
-  assert.match(css, /\.round-active\.round-flashcard \.exercise-topline \.round-back-button\s*\{[^}]*position:\s*absolute/s);
-  assert.match(css, /\.round-active \.round-back-button \[data-copy="leaveRound"\]\s*\{\s*display:\s*none/);
+  context.pushRoundHistoryEntry();
+  assert.equal(context.window.history.state.lernsteinRound, true);
+  assert.equal(context.window.history.lastPushedUrl, context.window.location.href);
+  context.clearRoundHistoryEntry();
+  assert.equal(context.roundHistoryEntry, null);
+  assert.equal(context.window.history.state.page, "home");
+
+  context.roundHistoryEntry = { state: null, url: context.window.location.href };
+  context.roundActive = true;
+  context.handleRoundPopState();
+  assert.equal(context.roundHistoryEntry, null);
+  assert.equal(context.roundActive, false);
+  assert.equal(context.setupCalls, 1);
+  assert.equal(context.progressCalls, 1);
+  assert.equal(context.persistCalls, 1);
+
+  context.setupCalls = 0;
+  context.roundHistoryEntry = null;
+  context.ui.roundResult.hidden = true;
+  context.handleRoundPopState();
+  assert.equal(context.setupCalls, 0);
+
+  context.roundHistoryEntry = { state: null, url: context.window.location.href };
+  context.ui.roundResult.hidden = false;
+  context.handleRoundPopState();
+  assert.equal(context.roundHistoryEntry, null);
+  assert.equal(context.setupCalls, 1);
 });
 
 test("incorrect answer feedback separates the solution as prominent semantic text", () => {
