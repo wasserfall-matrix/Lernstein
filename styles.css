@@ -674,6 +674,10 @@ a {
   display: none;
 }
 
+.round-active.round-matching .specimen-side {
+  display: none;
+}
+
 .round-active.round-flashcard .exercise-side {
   width: min(100%, 840px);
   align-self: center;
