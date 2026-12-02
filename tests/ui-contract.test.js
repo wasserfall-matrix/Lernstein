@@ -263,7 +263,7 @@ test("typed answers reuse the check button to continue and keep the lower row co
   assert.match(app, /ui\.answerArea\.querySelector\("input, button:not\(\[disabled\]\)"\)\?\.focus/);
   const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
   assert.match(css, /\.round-active\.round-typed-answer \.answer-area\s*\{[^}]*flex:\s*0 0 auto/s);
-  assert.match(css, /\.round-active\.round-typed-answer \.next-row\s*\{[^}]*margin:\s*12px 0 0/s);
+  assert.match(css, /\.round-active \.next-row\s*\{[^}]*min-height:\s*0/s);
 });
 
 test("sensitivity table headers stick and desktop hover highlights whole rows", () => {
@@ -302,9 +302,10 @@ test("sensitivity tables retain their data without the removed source notes and 
 test("mobile typed rounds keep the specimen sticky and dock the answer above the keyboard", () => {
   assert.match(app, /keyboardInset/);
   assert.match(app, /--keyboard-inset/);
-  assert.doesNotMatch(app, /keyboardOpen|keyboard-open/);
+  assert.match(app, /classList\.toggle\("keyboard-open", keyboardInset > 100\)/);
   const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
-  assert.match(css, /\.round-active\.round-typed-answer \.answer-form\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*calc\(var\(--keyboard-inset\)/s);
+  assert.match(css, /html\.keyboard-open \.round-active\.round-typed-answer \.answer-form\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*calc\(var\(--keyboard-inset\)/s);
+  assert.doesNotMatch(css, /^\s*\.round-active\.round-typed-answer \.answer-form\s*\{[^}]*position:\s*fixed/ms);
   assert.doesNotMatch(css, /\.round-active \.next-row\s*\{[^}]*position:\s*sticky/s);
   const specimenSideRules = [
     ...css.matchAll(/\.round-active \.specimen-side\s*\{[^}]*\}/g),
@@ -323,12 +324,26 @@ test("mobile typed rounds keep the specimen sticky and dock the answer above the
 test("mobile rounds keep secondary actions compact and accessible", () => {
   assert.match(html, /id="bookmark-button"[^>]*data-aria-copy="difficult"/);
   assert.match(html, /id="source-link"[^>]*data-aria-copy="source"/);
+  const toplineStart = html.indexOf('<div class="exercise-topline">');
+  const questionStart = html.indexOf('<div class="question-block">', toplineStart);
+  const exerciseTopline = html.slice(toplineStart, questionStart);
+  const nextRow = html.match(/<div class="next-row">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(exerciseTopline, "round metadata should be present");
+  assert.match(exerciseTopline, /<div class="exercise-actions">[\s\S]*?id="bookmark-button"[\s\S]*?id="source-link"/);
+  assert.ok(exerciseTopline.indexOf('id="bookmark-button"') < exerciseTopline.indexOf('id="source-link"'));
+  assert.ok(nextRow, "next action row should be present");
+  assert.match(nextRow, /id="next-button"/);
+  assert.doesNotMatch(nextRow, /source-link/);
   assert.match(app, /state\.category === "hardness"[\s\S]*?: "";/);
   const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
   assert.match(css, /\.round-active \.bookmark-button\s*\{[^}]*min-height:\s*44px/s);
   assert.match(css, /\.round-active \.bookmark-button > span\[data-copy="difficult"\],[\s\S]*?#source-link > span\[data-copy="source"\]\s*\{\s*display:\s*none/);
-  assert.match(css, /\.round-active \.next-row\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) 44px;[^}]*grid-template-rows:\s*48px/);
-  assert.match(css, /\.round-active \.next-row \.source-link\s*\{[^}]*width:\s*44px;[^}]*justify-content:\s*center/s);
+  assert.match(css, /\.round-active \.exercise-actions\s*\{[^}]*gap:\s*4px/s);
+  assert.match(css, /\.round-active \.source-link\s*\{[^}]*width:\s*44px;[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/s);
+  assert.match(css, /\.round-active \.next-row\s*\{[^}]*min-height:\s*0;[^}]*grid-template-columns:\s*minmax\(0, 1fr\);[^}]*border-top:\s*0;[^}]*padding:\s*0/s);
+  assert.match(css, /\.round-active \.question-block\s*\{[^}]*min-height:\s*0/s);
+  assert.match(css, /\.round-active \.answer-area\s*\{[^}]*min-height:\s*0/s);
+  assert.match(css, /\.round-active \.workbench\s*\{\s*min-height:\s*0;/);
   assert.match(css, /@media \(max-width: 760px\) and \(orientation: landscape\) and \(max-height: 500px\)/);
 });
 
