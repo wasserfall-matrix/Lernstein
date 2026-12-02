@@ -2116,6 +2116,22 @@ h1 {
 
 .flashcard-flip.is-revealed {
   transform: rotateY(180deg);
+  animation: flashcard-flip 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes flashcard-flip {
+  0% {
+    transform: rotateY(0deg) translateZ(0) scale(1);
+  }
+  42% {
+    transform: rotateY(76deg) translateZ(18px) scale(1.035);
+  }
+  55% {
+    transform: rotateY(104deg) translateZ(18px) scale(1.035);
+  }
+  100% {
+    transform: rotateY(180deg) translateZ(0) scale(1);
+  }
 }
 
 .flashcard-face {
@@ -4560,6 +4576,7 @@ html[data-theme="dark"] .soft-button.is-retry {
   .flashcard-flip,
   .flashcard-flip.is-revealed {
     transform: none;
+    animation: none;
   }
 
   .flashcard-back {
