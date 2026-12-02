@@ -131,7 +131,7 @@ test("availability weighting is only connected to timed mode", () => {
   const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
   assert.match(app, /if \(state\.mode === "timed"\) \{\s*roundQueue = \[\];\s*timedQuizCycle = LernsteinTimedQuiz\.createCandidateCycle\(candidates\);/);
   assert.match(app, /roundQueue = shuffled\(candidates\)\.slice/);
-  assert.match(app, /function showRoundSetup\(\) \{\s*stopTimedQuizTimer\(\)/);
+  assert.match(app, /function showRoundSetup\(\) \{\s*clearRoundHistoryEntry\(\);\s*stopTimedQuizTimer\(\)/);
   assert.match(app, /function startTimedQuizTimer\(\) \{\s*stopTimedQuizTimer\(\)/);
   assert.match(app, /if \(state\.mode === "timed"\) startTimedQuizTimer\(\)/);
 });

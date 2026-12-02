@@ -133,7 +133,6 @@ const translations = {
     startRound: "Runde starten",
     roundComplete: "Runde beendet",
     backToGoal: "Zurück zum Lernziel",
-    leaveRound: "Runde verlassen",
     roundResult: "{correct} von {total} richtig",
     roundResultDetail: "Modus: {mode}",
     noQuestions: "Für diese Eigenschaft liegen in der Quelle noch keine Angaben vor.",
@@ -415,7 +414,6 @@ const translations = {
     startRound: "Start round",
     roundComplete: "Round complete",
     backToGoal: "Back to your goal",
-    leaveRound: "Leave round",
     roundResult: "{correct} of {total} correct",
     roundResultDetail: "Mode: {mode}",
     noQuestions: "The source has no facts for this property yet.",
@@ -700,7 +698,6 @@ const ui = {
   roundResultDetail: document.querySelector("#round-result-detail"),
   timedQuizReviewPanel: document.querySelector("#timed-quiz-review-panel"),
   timedQuizReview: document.querySelector("#timed-quiz-review"),
-  leaveRoundButton: document.querySelector("#leave-round-button"),
   startRoundButton: document.querySelector("#start-round-button"),
   newRoundButton: document.querySelector("#new-round-button"),
   question: document.querySelector("#question-title"),
@@ -824,6 +821,7 @@ let answerRevealed = false;
 let reviewFallback = false;
 let sessionNumber = 0;
 let roundActive = false;
+let roundHistoryEntry = null;
 let roundAnswered = 0;
 let roundCorrect = 0;
 const ROUND_LENGTH = 10;
@@ -2443,10 +2441,6 @@ function setRoundControlsVisible(active) {
   document.body.classList.toggle("round-active", active);
   document.body.classList.toggle("round-flashcard", active && state.mode === "flashcard");
   document.body.classList.toggle("round-typed-answer", active && state.mode === "type");
-  const leaveButtonTarget = active && state.mode === "flashcard"
-    ? document.querySelector(".exercise-topline")
-    : document.querySelector(".specimen-label");
-  leaveButtonTarget.prepend(ui.leaveRoundButton);
   ui.learningTabsShell.hidden = active;
   if (active) ui.learningAreaSelector.open = false;
   document.querySelector(".study-heading").hidden = active;
@@ -2456,7 +2450,6 @@ function setRoundControlsVisible(active) {
   ui.roundStart.hidden = active;
   ui.roundConfig.hidden = active;
   ui.roundResult.hidden = true;
-  ui.leaveRoundButton.hidden = !active;
   ui.modes.forEach((button) => {
     button.disabled = active;
   });
@@ -2511,7 +2504,31 @@ function startTimedQuizTimer() {
   updateTimedQuizStatus();
 }
 
+function pushRoundHistoryEntry() {
+  const previousState = window.history.state;
+  const previousUrl = window.location.href;
+  window.history.pushState({ lernsteinRound: true }, "", previousUrl);
+  roundHistoryEntry = { state: previousState, url: previousUrl };
+}
+
+function clearRoundHistoryEntry() {
+  if (!roundHistoryEntry) return;
+  window.history.replaceState(roundHistoryEntry.state, "", roundHistoryEntry.url);
+  roundHistoryEntry = null;
+}
+
+function handleRoundPopState() {
+  if (!roundHistoryEntry) return;
+  roundHistoryEntry = null;
+  if (roundActive) {
+    leaveRound();
+  } else if (!ui.roundResult.hidden) {
+    showRoundSetup();
+  }
+}
+
 function showRoundSetup() {
+  clearRoundHistoryEntry();
   stopTimedQuizTimer();
   timedQuizReview = [];
   ui.timedQuizReview.replaceChildren();
@@ -2527,7 +2544,6 @@ function showRoundSetup() {
   document.querySelector(".progress-section").hidden = false;
   document.querySelector(".collection-section").hidden = false;
   roundActive = false;
-  document.querySelector(".specimen-label").prepend(ui.leaveRoundButton);
   updateViewportInsets();
   roundAnswered = 0;
   roundCorrect = 0;
@@ -2541,7 +2557,6 @@ function showRoundSetup() {
   ui.workbench.hidden = true;
   ui.roundStart.hidden = false;
   ui.roundResult.hidden = true;
-  ui.leaveRoundButton.hidden = true;
   ui.sequence.textContent = "0 / 0";
   ui.next.hidden = true;
   ui.source.hidden = true;
@@ -2573,6 +2588,7 @@ function startRound() {
     updateGoalControls();
     return;
   }
+  pushRoundHistoryEntry();
   setTopbarMenuOpen(false);
   roundLength = state.mode === "timed"
     ? candidates.length
@@ -3510,6 +3526,7 @@ function wireControls() {
     syncTopbarCurrentLink();
     setTopbarMenuOpen(false);
   });
+  window.addEventListener("popstate", handleRoundPopState);
   window.addEventListener("resize", () => setTopbarMenuOpen(false));
   ui.learningAreaSelector.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !ui.learningAreaSelector.open) return;
@@ -3585,7 +3602,6 @@ function wireControls() {
   });
   ui.preserveStreakButton.addEventListener("click", preserveFundserie);
   ui.next.addEventListener("click", nextQuestion);
-  ui.leaveRoundButton.addEventListener("click", leaveRound);
   ui.bookmark.addEventListener("click", () => {
     const marked = new Set(state.markedStones);
     if (marked.has(currentGem.id)) {
