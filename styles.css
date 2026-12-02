@@ -4424,7 +4424,7 @@ html[data-theme="dark"] .soft-button.is-retry {
     display: none;
   }
 
-  .round-active.round-typed-answer .answer-form {
+  html.keyboard-open .round-active.round-typed-answer .answer-form {
     position: fixed;
     right: max(14px, env(safe-area-inset-right));
     bottom: calc(var(--keyboard-inset) + max(8px, env(safe-area-inset-bottom)));
@@ -4436,7 +4436,7 @@ html[data-theme="dark"] .soft-button.is-retry {
     box-shadow: 0 -4px 14px rgb(65 43 27 / 12%);
   }
 
-  .round-active.round-typed-answer .exercise-side {
+  html.keyboard-open .round-active.round-typed-answer .exercise-side {
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
 }

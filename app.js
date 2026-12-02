@@ -3250,6 +3250,7 @@ function updateViewportInsets() {
   const keyboardInset = visual
     ? Math.max(0, window.innerHeight - visual.height - visual.offsetTop)
     : 0;
+  document.documentElement.classList.toggle("keyboard-open", keyboardInset > 100);
   document.documentElement.style.setProperty("--keyboard-inset", `${keyboardInset}px`);
 }
 

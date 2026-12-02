@@ -302,9 +302,10 @@ test("sensitivity tables retain their data without the removed source notes and 
 test("mobile typed rounds keep the specimen sticky and dock the answer above the keyboard", () => {
   assert.match(app, /keyboardInset/);
   assert.match(app, /--keyboard-inset/);
-  assert.doesNotMatch(app, /keyboardOpen|keyboard-open/);
+  assert.match(app, /classList\.toggle\("keyboard-open", keyboardInset > 100\)/);
   const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
-  assert.match(css, /\.round-active\.round-typed-answer \.answer-form\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*calc\(var\(--keyboard-inset\)/s);
+  assert.match(css, /html\.keyboard-open \.round-active\.round-typed-answer \.answer-form\s*\{[^}]*position:\s*fixed;[^}]*bottom:\s*calc\(var\(--keyboard-inset\)/s);
+  assert.doesNotMatch(css, /^\s*\.round-active\.round-typed-answer \.answer-form\s*\{[^}]*position:\s*fixed/ms);
   assert.doesNotMatch(css, /\.round-active \.next-row\s*\{[^}]*position:\s*sticky/s);
   const specimenSideRules = [
     ...css.matchAll(/\.round-active \.specimen-side\s*\{[^}]*\}/g),
