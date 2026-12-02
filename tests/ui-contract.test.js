@@ -432,6 +432,14 @@ test("the color sample is hidden only while a learning round is active", () => {
   assert.match(css, /\.round-active \.color-reading\s*\{\s*display:\s*none\s*!important;\s*\}/);
 });
 
+test("the specimen is hidden only during matching rounds", () => {
+  assert.match(app, /classList\.toggle\("round-matching", active && state\.mode === "matching"\)/);
+  assert.match(app, /function showRoundSetup\(\)[\s\S]*?classList\.remove\("round-matching"\)/);
+  assert.match(app, /function finishRound\(\)[\s\S]*?classList\.remove\("round-matching"\)/);
+  assert.match(css, /\.round-active\.round-matching \.specimen-side\s*\{\s*display:\s*none;\s*\}/);
+  assert.doesNotMatch(css, /\.round-active \.specimen-side\s*\{\s*display:\s*none/);
+});
+
 test("update-icon clicks start a check and only applied service-worker changes reload", () => {
   assert.match(app, /if \(panel === ui\.updateControl\) \{\s*setTopbarPanelOpen\(panel, true\);\s*handleUpdateAction\(\);/);
   assert.match(app, /if \(hasActiveServiceWorker && controller\) \{\s*markUpdateReady\(\);\s*reloadAfterAppliedUpdate\(\);/);

@@ -1804,11 +1804,29 @@ function hideFeedback() {
 }
 
 function numericAnswerMatches(user, expected) {
+  const expectedRange = numericRange(expected);
+  if (expectedRange) {
+    const enteredValue = String(user).trim().match(/^-?\d+(?:[.,]\d+)?$/);
+    if (enteredValue) {
+      const value = Number(enteredValue[0].replace(",", "."));
+      return value >= Math.min(...expectedRange) && value <= Math.max(...expectedRange);
+    }
+    const enteredRange = numericRange(user);
+    if (!enteredRange) return false;
+    return enteredRange.every((value, index) => Math.abs(value - expectedRange[index]) < 0.0001);
+  }
   const numberPattern = /-?\d+(?:[.,]\d+)?/g;
   const entered = String(user).match(numberPattern)?.map((value) => Number(value.replace(",", ".")));
   const sourced = String(expected).match(numberPattern)?.map((value) => Number(value.replace(",", ".")));
   if (!entered?.length || !sourced?.length || entered.length !== sourced.length) return false;
   return entered.every((value, index) => Math.abs(value - sourced[index]) < 0.0001);
+}
+
+function numericRange(value) {
+  const text = String(value || "").trim();
+  const match = text.match(/^(-?\d+(?:[.,]\d+)?)\s+(?:bis\s+zu|to)\s+(-?\d+(?:[.,]\d+)?)$/i)
+    || text.match(/^(-?\d+(?:[.,]\d+)?)\s*[–—-]\s*(-?\d+(?:[.,]\d+)?)$/);
+  return match?.slice(1).map((number) => Number(number.replace(",", "."))) || null;
 }
 
 function answersMatch(user, expected) {
@@ -2440,6 +2458,7 @@ function getModeLabel() {
 function setRoundControlsVisible(active) {
   document.body.classList.toggle("round-active", active);
   document.body.classList.toggle("round-flashcard", active && state.mode === "flashcard");
+  document.body.classList.toggle("round-matching", active && state.mode === "matching");
   document.body.classList.toggle("round-typed-answer", active && state.mode === "type");
   ui.learningTabsShell.hidden = active;
   if (active) ui.learningAreaSelector.open = false;
@@ -2535,6 +2554,7 @@ function showRoundSetup() {
   ui.timedQuizReviewPanel.hidden = true;
   setTopbarMenuOpen(false);
   document.body.classList.remove("round-active");
+  document.body.classList.remove("round-matching");
   document.body.classList.remove("round-typed-answer");
   document.body.classList.remove("round-result-active");
   ui.learningTabsShell.hidden = false;
@@ -2675,6 +2695,7 @@ function finishRound() {
   playFeedbackSound(completionCue);
   vibrateForOutcome(completionCue);
   document.body.classList.remove("round-active");
+  document.body.classList.remove("round-matching");
   ui.learningTabsShell.hidden = false;
   ui.learningTabs.hidden = false;
   document.querySelector(".topbar").hidden = false;
